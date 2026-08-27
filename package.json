@@ -1,8 +1,8 @@
 {
   "name": "dsh-voice-companion",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
-  "description": "懸浮人面圓球語音夥伴：廣東話語音對話＋OpenRouter 大腦",
+  "description": "主會話語音化身：懸浮人面圓球聽寫入主輸入框＋粵語女聲自動朗讀回覆",
   "license": "MIT",
   "type": "module",
   "main": "lib/index.js",
@@ -18,7 +18,10 @@
     },
     "client": {
       "platform": "web",
-      "inject": []
+      "inject": [
+        "@deepseek-ai/dsh-client-runtime",
+        "@deepseek-ai/dsh-client-ui-conversation"
+      ]
     }
   },
   "files": [
@@ -33,6 +36,7 @@
     "deepseek",
     "deepseek-harness",
     "dsh-plugin",
-    "voice-companion"
+    "voice-companion",
+    "voice-avatar"
   ]
 }
