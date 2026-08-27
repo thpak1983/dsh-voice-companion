@@ -1,0 +1,7 @@
+# dsh-voice-companion bundle patch: mount the host shell row.
+# The same package declares `dsh.client`, so the client-modules node half
+# also scans this mounted entry into the browser plugin roster and serves
+# its lib/client.js at /plugins/dsh-voice-companion/client.js.
+- insert:
+    - id: voice-companion
+      name: dsh-voice-companion
