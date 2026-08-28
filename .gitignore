@@ -2,3 +2,9 @@ node_modules/
 *.log
 .DS_Store
 Thumbs.db
+
+# 本機參考文件（生成的聲線清單），唔屬於插件本體
+voice-options-zh-female.md
+
+# 本機金鑰覆寫檔（如果用檔案方式提供 fishKey）
+*.local.js

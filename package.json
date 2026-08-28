@@ -1,8 +1,8 @@
 {
   "name": "dsh-voice-companion",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
-  "description": "主會話語音化身：懸浮人面圓球聽寫入主輸入框＋粵語女聲自動朗讀回覆",
+  "description": "主會話語音化身：懸浮人面圓球聽寫入主輸入框＋Fish Audio 神經聲線自動朗讀回覆",
   "license": "MIT",
   "type": "module",
   "main": "lib/index.js",
