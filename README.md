@@ -1,8 +1,8 @@
 # dsh-voice-companion
 
-小圓——DSH Web GUI 的**主會話語音化身** v0.4.0：屏幕右邊一顆會眨眼的人面圓球。
+小圓——DSH Web GUI 的**主會話語音化身** v0.5.0：屏幕右邊一顆會眨眼的人面圓球。
 撳它開麥講廣東話，轉出來的文字直接注入主聊天輸入框（跟手打一樣，帶完整會話
-上下文）；你按 Enter 送出後，主會話的新回覆會由小圓自動朗會由小圓自動朗讀（瀏覽器內置聲），
+上下文）；你按 Enter 送出後，主會話的新回覆會由小圓自動朗讀（瀏覽器內置聲），
 朗讀時圓球綠光微亮。
 
 > v0.5.0：小圓進化成**語音 agent**——Qwen realtime function calling 接入
@@ -32,13 +32,13 @@
   白色膠囊雙眼每 4.5 秒眨眼；vco-idle 柔紫呼吸 / vco-listening 青色光暈
   （聽緊你講嘢）/ vco-speaking 翠綠光暈（講緊嘢）。旁邊有狀態膠囊。
 - **Qwen 即時語音對話（v0.4.0 新增）**：有 DashScope key 時，**單擊圓球**
-  ＝開/收即時語音對話：麥克風 16kHz PCM 串流 → DashScope realtime
-  WebSocket → `qwen3.5-omni-flash-realtime` → 24kHz 語音即時播出。
+  ＝開/收即時語音對話：麥克風 16kHz PCM 串流 → 本機 relay → DashScope
+  realtime WebSocket → `qwen3.5-omni-flash-realtime` → 24kHz 語音即時播出。
   - 原生粵語聲 **Kiki**（甜妹鄰家聲，默認）／**Rocky**（風趣幽默）
   - **語義打斷**（semantic VAD）：你中途插嘴，佢即刻停低聽你
   - 內置小圓 persona：答得短、口語、自然（唔照稿朗讀）
   - 答話時浮出字幕泡泡（8 秒後自動收起）
-  - 對話全程**唔會入 DSH 主會話**——純傾偈通道
+  - 對話全程**唔會入 DSH 主會話**——純傾偈通道（除非佢主動轉交，見下）
 - **語音轉交主會話（v0.5.0 新增）**：Qwen realtime function calling →
   `handoff_to_dsh` 工具。你叫小圓做實事（開檔案、跑嘢、查本機），佢判斷要
   動手就自動將任務**轉交主會話**：任務以「【語音轉交・小圓】」寫入主輸入框
@@ -72,22 +72,35 @@ pnpm --dir "$env:USERPROFILE\.dsh\profiles\web" add --save-exact "file:C:/Users/
 
 1. 到 [阿里雲 Model Studio](https://modelstudio.console.alibabacloud.com/)
    （國際區＝新加坡）開通並 **Create API Key**
+
 2. 右鍵小圓 → 設置抽屜 → 「DashScope API Key」欄貼上（存本機 localStorage，
    唔會入 repo／唔會傳第三方）
-3. 起本地轉發（瀏覽器 WebSocket 唔可以自訂 Authorization header，所以要一個
-   localhost 中繼幫 DashScope 加認證；key 由瀏覽器即時 POST 入去，唔落盤）：
 
-```powershell
-cd tools            # 本 repo 嘅 tools/
-npm install ws      # 一次性
-node relay.js       # 保持運行（聽 ws://127.0.0.1:3081）
-```
+3. 起本地轉發。瀏覽器 WebSocket 唔可以自訂 `Authorization` header，而
+   DashScope realtime 淨係收 header 認證，所以要一個 localhost 中繼幫手加
+   認證。relay 在 repo 的 `tools/`（用方式一安裝的話，喺
+   `<profile>\node_modules\dsh-voice-companion\tools\`）：
 
-4. 單擊圓球 → 講嘢就得（刷新頁面後 key 會自動 POST 返入 relay）
+   ```powershell
+   cd tools        # 或者 node_modules\dsh-voice-companion\tools
+   npm install     # 一次性（依賴已寫在 tools/package.json）
+   node relay.js   # 保持運行（聽 ws://127.0.0.1:3081）
+   ```
 
-免費額度：國際區新帳戶送 100 萬輸入＋100 萬輸出 token（90 日內）。之後
-`qwen3.5-omni-flash-realtime` 按量計費：輸入音頻 ¥33.72/百萬 token、輸出
-語音 ¥132.65/百萬 token（新加坡區）——日常傾偈一分鐘約 HK$0.1。
+4. **餵 key 俾 relay**（每次重開 relay 都要做一次）：
+
+   ```powershell
+   curl.exe -X POST --data "sk-你嘅key" http://127.0.0.1:3081/key
+   # 核對：curl.exe http://127.0.0.1:3081/status  → {"hasKey":true,...}
+   ```
+
+   > ⚠️ 目前**瀏覽器唔會自動幫你 POST 呢個 key**，一定要手動行上面條命令。
+   > 見下面〈已知限制〉第 1 條。如果冇餵 key，撳圓球會即刻斷線，插件會彈
+   > 「relay 未收到 API key」提示。
+
+5. 單擊圓球 → 講嘢就得
+
+計費（新加坡國際區，**USD 計價**，2026-08 查自[官方定價頁](https://www.alibabacloud.com/help/en/model-studio/qwen3-5-omni-flash-realtime)——會變，以官網為準）：輸入音頻 **$4.5**/百萬 token、輸出語音（輸出文字唔另收費）**$17.7**/百萬 token、文字輸入 $0.55/百萬 token。日常傾偈約 427 音頻 token 入／1500 語音 token 出每分鐘 ≈ **US$0.03（約 HK$0.22）一分鐘**。限速 RPM 60／TPM 100K。新帳戶免費額度以官網同帳單為準。
 
 熱迭代（開發機）：pnpm 對 `file:` 依賴生成真拷貝，改源碼想即時生效需刪拷貝
 換目錄 Junction：
@@ -101,7 +114,7 @@ cmd /c mklink /J "$env:USERPROFILE\.dsh\profiles\web\node_modules\dsh-voice-comp
 
 ## 【使用流程】
 
-**即時語音對話（有 Qwen key）**：
+**即時語音對話（有 Qwen key ＋ relay 已餵 key）**：
 
 1. 單擊圓球 → 圓球青光「聽緊你講嘢」→ 直接講嘢
 2. 佢答你嗰陣圓球綠光＋字幕泡泡；想插嘴就直接講（佢會停）
@@ -117,21 +130,41 @@ cmd /c mklink /J "$env:USERPROFILE\.dsh\profiles\web\node_modules\dsh-voice-comp
 
 **設置入口**：**右鍵**圓球開關設置抽屜。Esc 亦可收起抽屜。
 
+## 【已知限制】
+
+1. **relay 要手動餵 key**：插件目前唔會自動將 localStorage 入面嘅 key POST
+   去 `http://127.0.0.1:3081/key`，所以每次重開 relay 都要行一次上面第 4 步
+   嘅 `curl`。（未實作，非設計如此。）
+2. **relay 冇來源認證**：`tools/relay.js` 對 `POST /key` 同 WebSocket 連線
+   都冇 Origin／token 檢查，而瀏覽器嘅 WebSocket **唔受 CORS 保護**。即係
+   話 relay 行緊嗰陣，你打開嘅任何網頁理論上都可以連上 `127.0.0.1:3081`
+   借用你嘅 DashScope 額度。**建議淨係喺需要用嘅時候先開 relay，用完關咗。**
+3. **串流朗讀分段偏碎**：主會話回覆嘅朗讀係按 snapshot delta 逐段送入合成
+   隊列，唔係按句子邊界切；長回答有機會聽落斷續，隊列積壓時亦會丟句。
+4. **有 key 就冇聽寫入口**：一旦填咗 DashScope key，單擊圓球固定係開 Qwen
+   語音對話，冇辦法再用 Web Speech 聽寫注入輸入框（要用返聽寫就要暫時清走
+   key）。
+5. **`yue-Hant-HK` 同 `zh-HK` 效果一樣**：辨識語言選單兩個選項最終都會送
+   `zh-HK` 俾瀏覽器。
+6. **朗讀偵測限制**：基於會話快照＋DOM 啟發式，極少數情況可能漏讀；如被
+   打擾可切換朗讀模式或關閉。
+
 ## 【私隱與邊界】
 
-- **金鑰與網絡**：Qwen 模式開啟時，音頻經 WebSocket 直連 DashScope realtime
-  API（`dashscope-intl.aliyuncs.com`）；key 只存你本機瀏覽器 localStorage
-  （`dsh_vc_config.qwenKey`），唔會入 repo。Qwen 模式關閉／無 key：插件唯一
-  網絡請求係聽寫走瀏覽器內置 Web Speech API（Chrome 核心通常把音頻送往廠商
-  語音服務），朗讀用瀏覽器內置合成；插件不收集、不存儲音頻。
+- **金鑰與網絡**：key 只存你本機瀏覽器 localStorage（`dsh_vc_config.qwenKey`），
+  唔會入 repo。Qwen 模式開啟時，音頻走「瀏覽器 →（**本機明文 `ws://`、目前
+  無認證**）→ `tools/relay.js` → `wss://dashscope-intl.aliyuncs.com`」；
+  relay 只在記憶體持有 key，唔落盤，但亦冇任何存取控制（見〈已知限制〉2）。
+- **Qwen 模式關閉／無 key**：插件唯一網絡行為係聽寫走瀏覽器內置 Web Speech
+  API（Chrome 核心通常把音頻送往廠商語音服務），朗讀用瀏覽器內置合成；
+  插件本身不收集、不存儲音頻。
 - **會話邊界**：Qwen 即時對話完全獨立於 DSH 主會話——佢睇唔到主會話上下文，
-  主會話亦收唔到呢啲對話。
-- **朗讀偵測限制**：基於 DOM 啟發式＋會話快照，極少數情況可能漏讀；如被打擾
-  可切換朗讀模式或關閉。
+  主會話亦收唔到呢啲對話。唯一跨界通道係 `handoff_to_dsh`，而且只寫草稿、
+  **永不代你發送**。
 - **瀏覽器相容性**：Firefox/Safari 不支援 Web Speech 聽寫；Qwen 模式需要支援
   getUserMedia＋WebSocket 嘅現代瀏覽器；咪高峰需安全上下文
   （http://127.0.0.1:3080 或 HTTPS）。
 - **與 dsh-voice-input 的關係**：功能重疊（同一輸入框 slot、同一 setDraft
   路徑），共存不衝突但按鈕會重複；擇一啟用即可。
 
-License: MIT.
+License: MIT（見 [LICENSE](./LICENSE)）。

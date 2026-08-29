@@ -26,8 +26,10 @@
   },
   "files": [
     "lib/**",
+    "tools/**",
     "cordis.patch.yml",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
   "engines": {
     "node": ">=22.0.0"
