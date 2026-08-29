@@ -5,9 +5,16 @@
 上下文）；你按 Enter 送出後，主會話的新回覆會由小圓自動朗會由小圓自動朗讀（瀏覽器內置聲），
 朗讀時圓球綠光微亮。
 
+> v0.5.0：小圓進化成**語音 agent**——Qwen realtime function calling 接入
+> `handoff_to_dsh` 工具：你叫佢「幫我開檔案／跑嘢／查嘢」，佢判斷要動手就
+> 自動將任務**轉交主會話**（DSH 主 agent 實際執行），任務文字以
+> 「【語音轉交・小圓】」開頭寫入主輸入框草稿，你按 Enter 確認先送出
+> （永不代你發送）。轉交後小圓用把聲話你知。同時 Cherry 聲線確認唔獲
+> realtime 模型支援，已從清單移除。
+>
 > v0.4.0：接入 **Qwen3.5-Omni 即時語音對話**——撳圓球即刻同 Qwen
 > `qwen3.5-omni-flash-realtime` 全雙工傾偈：你講嘢佢聽，佢即刻用語音答你
-> （原生粵語聲 **Kiki／Rocky**，另有 Tina／Cherry／Ethan）。語義打斷
+> （原生粵語聲 **Kiki／Rocky**，另有 Tina／Ethan）。語義打斷
 > （semantic VAD——你插嘴佢識停）、邊講邊聽、答話時顯示字幕泡泡。呢個模式
 > 唔經 DSH 主會話，係真正的「同小圓傾偈」。同時移除 v0.3 嘅 Fish Audio 與
 > MiniMax 直連朗讀引擎（TTS 照稿朗讀全面讓位俾原生語音對話；主會話回覆
@@ -32,12 +39,17 @@
   - 內置小圓 persona：答得短、口語、自然（唔照稿朗讀）
   - 答話時浮出字幕泡泡（8 秒後自動收起）
   - 對話全程**唔會入 DSH 主會話**——純傾偈通道
+- **語音轉交主會話（v0.5.0 新增）**：Qwen realtime function calling →
+  `handoff_to_dsh` 工具。你叫小圓做實事（開檔案、跑嘢、查本機），佢判斷要
+  動手就自動將任務**轉交主會話**：任務以「【語音轉交・小圓】」寫入主輸入框
+  草稿，**你按 Enter 確認先送出**（永不代你發送）——主 agent 實際執行後，
+  回覆照現有機制朗讀。小圓冇手、主人有手，一開一合就是一對。
 - **聽寫注入主輸入框**：冇 Qwen key 時，單擊圓球＝Web Speech API 連續聽寫
   （默認 zh-HK，設置可換），終稿經官方 `inputActions.setDraft` 路徑接到草稿
   尾；送出一律由你按 Enter 完成——插件永不代你發送。
 - **回覆自動朗讀（內置聲）**：優先讀會話快照（只讀 AI 回答正文），DOM 啟發
   式僅作後備；三種朗讀模式（跟住我講嘢之後／所有新訊息／關閉）。
-- **設置輕量**：Qwen 聲線（Kiki/Rocky/Tina/Cherry/Ethan＋自訂）、DashScope
+- **設置輕量**：Qwen 聲線（Kiki/Rocky/Tina/Ethan＋自訂）、DashScope
   API Key（password 欄，存本機）、朗讀模式／辨識語言／速度，全部存本機
   localStorage（鍵 dsh_vc_config）；右鍵圓球開抽屜，Esc 收起。
 
@@ -93,7 +105,9 @@ cmd /c mklink /J "$env:USERPROFILE\.dsh\profiles\web\node_modules\dsh-voice-comp
 
 1. 單擊圓球 → 圓球青光「聽緊你講嘢」→ 直接講嘢
 2. 佢答你嗰陣圓球綠光＋字幕泡泡；想插嘴就直接講（佢會停）
-3. 再單擊一下圓球＝收線
+3. 要佢做實事就直接叫：「幫我開個檔案寫低…」——佢會轉交主會話，
+   檢查主輸入框嘅「【語音轉交・小圓】」草稿後按 Enter，主 agent 就會做
+4. 再單擊一下圓球＝收線
 
 **聽寫＋朗讀（冇 Qwen key 照常用）**：
 

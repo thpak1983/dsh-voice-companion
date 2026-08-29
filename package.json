@@ -1,8 +1,8 @@
 {
   "name": "dsh-voice-companion",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "private": true,
-  "description": "主會話語音化身：懸浮人面圓球聽寫入主輸入框＋Qwen3.5-Omni 即時語音對話（原生粵語聲 Kiki/Rocky）＋回覆朗讀",
+  "description": "主會話語音化身：懸浮人面圓球聽寫入主輸入框＋Qwen3.5-Omni 即時語音對話（粵語聲 Kiki/Rocky）＋語音轉交主會話代辦實事",
   "license": "MIT",
   "type": "module",
   "main": "lib/index.js",
