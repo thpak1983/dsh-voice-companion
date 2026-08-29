@@ -1,0 +1,10 @@
+{
+  "name": "qwen-relay",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local WebSocket relay for Qwen3.5-Omni realtime: browser cannot set Authorization header on WebSocket, so this localhost proxy injects it.",
+  "main": "relay.js",
+  "dependencies": {
+    "ws": "^8.21.3"
+  }
+}
