@@ -83,22 +83,39 @@ pnpm --dir "$env:USERPROFILE\.dsh\profiles\web" add --save-exact "file:C:/Users/
 
    ```powershell
    cd tools        # 或者 node_modules\dsh-voice-companion\tools
-   npm install     # 一次性（依賴已寫在 tools/package.json）
-   node relay.js   # 保持運行（聽 ws://127.0.0.1:3081）
+   start-relay.cmd # 撳兩下都得——自動裝依賴＋冇行先起（冪等）
    ```
 
-4. **餵 key 俾 relay**（每次重開 relay 都要做一次）：
+   手動等價：`npm install`（一次性）→ `node relay.js`（保持運行，聽
+   ws://127.0.0.1:3081）。
+
+4. **餵 key 俾 relay**：唔使手動——插件每次開語音線之前會自動將你個 key
+   POST 入 relay（淨係 127.0.0.1 之間）。手動核對／後備：
 
    ```powershell
+   curl.exe http://127.0.0.1:3081/status   # → {"hasKey":true,...}
    curl.exe -X POST --data "sk-你嘅key" http://127.0.0.1:3081/key
-   # 核對：curl.exe http://127.0.0.1:3081/status  → {"hasKey":true,...}
    ```
 
-   > ⚠️ 目前**瀏覽器唔會自動幫你 POST 呢個 key**，一定要手動行上面條命令。
-   > 見下面〈已知限制〉第 1 條。如果冇餵 key，撳圓球會即刻斷線，插件會彈
-   > 「relay 未收到 API key」提示。
+5. 單擊圓球 → 講嘢就得（Shift＋單擊＝強制聽寫模式）
 
-5. 單擊圓球 → 講嘢就得
+### 喺另一部電腦用
+
+自動啟動 relay 呢一步係跟住**呢部機嘅 DSH 啟動腳本**（`start-deepseek-harness-ox-alpha.ps1`），唔係插件本身——所以新機要自己搞一次：
+
+1. 裝好 DSH＋插件（同呢部機一樣嘅方式）
+2. relay 首次啟動：撳 `tools\start-relay.cmd`（自動裝依賴；之後每日都要行一次，或者照抄下面第 3 步變自動）
+3. 想開 DSH 就自動起 relay：喺你嘅 DSH 啟動腳本加（冪等，行幾多次都唔會開雙份）：
+
+   ```powershell
+   # 放喺啟動 DSH 之前；$relayDir 換做實際 tools 目錄
+   $relayScript = Join-Path $relayDir 'relay.js'
+   $busy = $false
+   try { $t = New-Object Net.Sockets.TcpClient; $t.Connect('127.0.0.1', 3081); $t.Close(); $busy = $true } catch { }
+   if (-not $busy) { Start-Process node -ArgumentList "`"$relayScript`"" -WindowStyle Hidden }
+   ```
+
+4. 設置抽屜貼 API key（key 存 localStorage，唔跟 repo 走，新機要重貼一次）
 
 計費（新加坡國際區，**USD 計價**，2026-08 查自[官方定價頁](https://www.alibabacloud.com/help/en/model-studio/qwen3-5-omni-flash-realtime)——會變，以官網為準）：輸入音頻 **$4.5**/百萬 token、輸出語音（輸出文字唔另收費）**$17.7**/百萬 token、文字輸入 $0.55/百萬 token。日常傾偈約 427 音頻 token 入／1500 語音 token 出每分鐘 ≈ **US$0.03（約 HK$0.22）一分鐘**。限速 RPM 60／TPM 100K。新帳戶免費額度以官網同帳單為準。
 
