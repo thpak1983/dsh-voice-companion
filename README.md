@@ -53,6 +53,18 @@
   API Key（password 欄，存本機）、朗讀模式／辨識語言／速度，全部存本機
   localStorage（鍵 dsh_vc_config）；右鍵圓球開抽屜，Esc 收起。
 
+## 本機 DSH 0.1.6：relay 自動啟動
+
+本機修訂的 host 插件會透過 DSH `subprocess` 服務，在載入時啟動 `tools/relay.js`（127.0.0.1:3081）。不再需要每次手動執行 relay。
+
+- 3081 已被使用時保留現有程序，不啟動第二份，也不接管或停止它；端口被其他程式占用時仍需手動處理。
+- 由插件啟動的子程序，在插件卸載／正常關閉 DSH 時終止並等待退出。
+- 自動預連線關閉（`QWEN_RELAY_PREDIAL=0`）；不讀取金鑰檔，仍由瀏覽器在使用語音時提交已儲存的 key。
+- 啟動失敗會寫入 DSH 日誌，不做無限重試；修正原因後重新載入插件或重新啟動 Web。
+- 已在 DSH 0.1.6-alpha.1 的 Cordis／子程序服務上驗證生命週期邏輯；完整 Web 自啟動鏈仍需在下次正常啟動 `dsh web` 時驗收。不需要替換 CLI 或加入 Windows 登入啟動項。
+
+離線生命週期測試（不碰 3081、不呼叫 Qwen）：設定 `DSH_TEST_PACKAGES` 指向官方安裝的 `@deepseek-ai` 目錄後執行 `node tools/test-relay-lifecycle.mjs`。涵蓋實際子程序啟停、本機 TCP echo、占用埠不重複啟動、立即取消及埠釋放；不代表語音端到端測試。
+
 ## 【安裝】
 
 前置：全局可用 pnpm。
