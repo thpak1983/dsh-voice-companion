@@ -8,3 +8,9 @@ voice-options-zh-female.md
 
 # 本機覆寫檔（唔入 repo）
 *.local.js
+
+# 本機密鑰（唔入 repo）
+.env
+.env.*
+*.pem
+*.key
